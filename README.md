@@ -1,6 +1,6 @@
 # lightchain-worker-toolkit
 
-> **The unofficial, batteries-included guide to running a [Lightchain](https://lightchain.ai) worker on your own hardware — Windows, macOS, or Linux — with every gotcha we hit in production already fixed.**
+>  [Lightchain](https://lightchain.ai) worker on your own hardware — Windows, macOS, or Linux — with every gotcha we hit in production already fixed.
 
 [![lint](https://img.shields.io/github/actions/workflow/status/lightchain/lightchain-worker-toolkit/lint.yml?branch=main&label=lint)](./.github/workflows/lint.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
