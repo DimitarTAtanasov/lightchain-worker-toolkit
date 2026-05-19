@@ -1,0 +1,54 @@
+# /etc/systemd/system/lightchain-worker.service
+#
+# Run the Lightchain worker container on Linux under systemd.
+# Assumes Docker, Ollama, and Foundry are already installed and that
+# scripts/bash/secrets.env contains a valid WORKER_PRIVKEY + WORKER_PASSWORD.
+#
+# Install:
+#   sudo cp examples/systemd/lightchain-worker.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now lightchain-worker
+#
+# Inspect:
+#   systemctl status lightchain-worker
+#   journalctl -u lightchain-worker -f
+#
+# Edit User= and WorkingDirectory= below to match your install location and account.
+
+[Unit]
+Description=Lightchain Worker (Docker sidecar)
+Documentation=https://github.com/your-org/lightchain-worker-toolkit
+Requires=docker.service ollama.service
+After=docker.service ollama.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+User=lightchain
+Group=lightchain
+WorkingDirectory=/home/lightchain/lightchain-worker-toolkit
+
+# Wait for Ollama to be reachable before starting the container.
+# This avoids the worker logging "stage 6 connection refused" if the system
+# starts Ollama and our service in parallel.
+ExecStartPre=/bin/bash -c 'until curl -sf --max-time 2 http://127.0.0.1:11434/api/tags >/dev/null; do sleep 1; done'
+
+# 08-run-worker.sh handles --restart always on the container itself,
+# so systemd only needs to invoke it once at boot.
+ExecStart=/bin/bash -lc 'scripts/bash/08-run-worker.sh --no-tail'
+ExecStop=/bin/bash -lc 'scripts/bash/stop.sh'
+
+# Restart the systemd unit if the helper script ever exits non-zero.
+# The container itself has --restart always so this is belt + suspenders.
+Restart=on-failure
+RestartSec=10
+
+# Tighten the unit a bit
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=false
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

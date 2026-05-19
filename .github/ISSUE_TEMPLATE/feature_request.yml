@@ -1,0 +1,40 @@
+name: Feature request
+description: Suggest an enhancement to the toolkit.
+title: "[feature] "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: input
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: A clear statement of the user pain. Not a solution yet.
+      placeholder: "Sweeping rewards on Linux requires manually editing cron."
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      placeholder: |
+        Add `scripts/bash/install-sweep-cron.sh` that interactively asks for
+        destination address + schedule and writes the crontab line.
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - Documentation
+        - PowerShell script
+        - Bash script
+        - GitHub Actions / CI
+        - examples/
+        - Architectural / breaking change
+    validations:
+      required: true

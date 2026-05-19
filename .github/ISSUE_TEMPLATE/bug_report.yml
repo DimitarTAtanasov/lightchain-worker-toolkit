@@ -1,0 +1,94 @@
+name: Bug report
+description: Something is broken — a script errors out, the worker won't start, jobs always fail, etc.
+title: "[bug] "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to file a bug. Please fill out as much of the form below as you can — the more we know upfront, the faster we can help.
+
+  - type: input
+    id: summary
+    attributes:
+      label: One-line summary
+      description: What goes wrong, in 80 chars or less.
+      placeholder: "stage 5 fails with model-id-not-found after restart"
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines
+      description: Paste the exact lines from `docker logs lightchain-worker`. Redact any private keys.
+      placeholder: |
+        {"time":"...","level":"ERROR","msg":"..."}
+      render: shell
+    validations:
+      required: true
+
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      description: How blocked are you?
+      options:
+        - Blocks job processing (no rewards)
+        - Cosmetic / log noise only
+        - Setup/onboarding issue (haven't run a job yet)
+        - Operational annoyance (worker functional, daily ops harder)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: network
+    attributes:
+      label: Network
+      options:
+        - Mainnet
+        - Testnet
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: OS and version
+      placeholder: "Windows 11 24H2 / Ubuntu 24.04 / macOS 14.5"
+    validations:
+      required: true
+
+  - type: input
+    id: docker
+    attributes:
+      label: Tool versions
+      description: Output of `docker --version`, `ollama --version`, `cast --version`.
+      placeholder: "Docker 27.4 / Ollama 0.5.2 / cast 1.7.1"
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Run `.\scripts\powershell\07-register.ps1 -Force`
+        2. Worker registers successfully
+        3. Run `.\scripts\powershell\08-run-worker.ps1 -NoTail`
+        4. Wait for first job
+        5. Job fails at ...
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried?
+      description: Did you check `docs/troubleshooting.md`?
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: I've checked [`docs/troubleshooting.md`](https://github.com/your-org/lightchain-worker-toolkit/blob/main/docs/troubleshooting.md) and my issue isn't covered.
+          required: true
+        - label: I've redacted any private keys, passwords, or other secrets from my logs.
+          required: true

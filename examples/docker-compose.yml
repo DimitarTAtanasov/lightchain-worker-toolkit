@@ -1,0 +1,88 @@
+# docker-compose alternative to the toolkit's 08-run-worker.{ps1,sh}.
+#
+# Useful if you prefer compose semantics, want to run multiple workers
+# behind a single declarative file, or want to bring up Ollama as a sibling
+# service in the same compose project.
+#
+# Usage:
+#   1. Copy this file to docker-compose.override.yml and edit the env section.
+#   2. Run: `docker compose -f examples/docker-compose.yml up -d`
+#   3. Inspect: `docker compose logs -f`
+#
+# NOTE: This file uses ${VAR} substitution from your shell environment.
+# You'll need to `source scripts/bash/env.sh` (or run from a shell that has
+# all the WORKER_* vars exported) before `docker compose up`.
+
+services:
+  lightchain-worker:
+    image: us-central1-docker.pkg.dev/lightchain/lightchain-mainnet-public-docker/worker:latest
+    container_name: lightchain-worker
+    restart: always
+    user: root
+
+    # Make the Linux host's loopback reachable as host.docker.internal.
+    # On macOS/Windows Docker Desktop this is a no-op (already handled).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    volumes:
+      - ${KEYS_DIR:-${HOME}/lightchain-worker/keys}:/data
+
+    environment:
+      # Identity + crypto
+      WORKER_KEYSTORE_PATH: /data/eth-keystore/${WORKER_KEYSTORE_FILE}
+      WORKER_KEYSTORE_PASSWORD: ${WORKER_PASSWORD}
+      ENCRYPTION_KEYSTORE_PATH: /data/worker-encryption.key
+      SESSION_KEY_FILE: /data/session-keys.enc
+
+      # Network
+      RPC_URL: ${RPC_URL:-https://rpc.mainnet.lightchain.ai}
+      CHAIN_ID: ${CHAIN_ID:-9200}
+      WORKER_REGISTRY_ADDRESS: ${WORKER_REGISTRY_ADDRESS:-0x0000000000000000000000000000000000001002}
+      AI_CONFIG_ADDRESS: ${AI_CONFIG_ADDRESS}
+      JOB_REGISTRY_ADDRESS: ${JOB_REGISTRY_ADDRESS}
+      BEACON_API_URL: ${BEACON_API_URL:-https://beacon.mainnet.lightchain.ai}
+      WORKER_GATEWAY_URL: ${WORKER_GATEWAY_URL:-https://worker-gateway.mainnet.lightchain.ai}
+
+      # Job processing
+      BLOB_MODE: beacon
+      SUPPORTED_MODELS: ${SUPPORTED_MODELS:-llama3-8b}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+
+    healthcheck:
+      # Worker exposes Prometheus metrics on 127.0.0.1:9101 inside the container.
+      # If that endpoint isn't reachable, the sidecar isn't running properly.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:9101/metrics"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+    # Optional resource limits if you want to box the container in.
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '4'
+    #       memory: 4G
+
+  # Optional: run Ollama as a sibling service instead of natively on the host.
+  # Comment out if you prefer the native (recommended) install.
+  #
+  # ollama:
+  #   image: ollama/ollama:latest
+  #   container_name: ollama
+  #   restart: always
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama-data:/root/.ollama
+  #   deploy:
+  #     resources:
+  #       reservations:
+  #         devices:
+  #           - driver: nvidia
+  #             count: 1
+  #             capabilities: [gpu]
+
+# volumes:
+#   ollama-data:

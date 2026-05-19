@@ -1,0 +1,37 @@
+# Auto-detect text files and perform LF normalization
+* text=auto eol=lf
+
+# PowerShell uses CRLF on Windows
+*.ps1     text eol=crlf
+*.psm1    text eol=crlf
+*.psd1    text eol=crlf
+
+# Bash and POSIX shell must be LF (otherwise the shebang line breaks)
+*.sh      text eol=lf
+*.bash    text eol=lf
+
+# Docker / systemd / config
+Dockerfile        text eol=lf
+*.service         text eol=lf
+*.yml             text eol=lf
+*.yaml            text eol=lf
+*.toml            text eol=lf
+*.json            text eol=lf
+
+# Markdown
+*.md      text eol=lf diff=markdown
+
+# Treat these as binary even if they look textual
+*.png     binary
+*.jpg     binary
+*.jpeg    binary
+*.gif     binary
+*.ico     binary
+*.zip     binary
+*.tar.gz  binary
+
+# GitHub linguist hints
+docs/**          linguist-documentation
+examples/**      linguist-documentation=false
+scripts/powershell/**  linguist-language=PowerShell
+scripts/bash/**        linguist-language=Shell

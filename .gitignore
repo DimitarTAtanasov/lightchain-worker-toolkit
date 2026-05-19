@@ -1,0 +1,74 @@
+# =============================================================================
+# Secrets - NEVER commit
+# =============================================================================
+# Per-user real secrets / generated state - never commit these.
+# The .example.* templates ARE committed; only the live versions are ignored.
+scripts/powershell/secrets.ps1
+scripts/powershell/resolved.ps1
+scripts/bash/secrets.env
+scripts/bash/resolved.env
+*.env.local
+
+# Wallet-related files
+*.key
+!worker-encryption.key.example
+*.pem
+keys/
+keystore/
+eth-keystore/
+
+# =============================================================================
+# Downloaded tools - too big and platform-specific
+# =============================================================================
+tools/
+.foundry/
+
+# =============================================================================
+# Workspace artifacts
+# =============================================================================
+workers-list.json
+*.log
+logs/
+
+# =============================================================================
+# OS junk
+# =============================================================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# =============================================================================
+# Editors
+# =============================================================================
+.vscode/
+!.vscode/settings.json.example
+.idea/
+*.swp
+*.swo
+*~
+.cursor/
+.continue/
+
+# =============================================================================
+# Node / Python misc (in case anyone adds tooling)
+# =============================================================================
+node_modules/
+.pnpm-store/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# =============================================================================
+# Build artifacts
+# =============================================================================
+dist/
+build/
+*.zip
+*.tar.gz

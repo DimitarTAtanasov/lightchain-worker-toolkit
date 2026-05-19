@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Lightchain Discord
+    url: https://discord.gg/lightchain
+    about: For questions about the Lightchain protocol itself, the worker binary, slashing rules, or job pricing — please ask in Discord, not here.
+  - name: Lightchain Worker Site
+    url: https://workers-testnet.lightchain.ai/run-node
+    about: Official onboarding instructions and network reference values.
+  - name: Lightscan Explorer
+    url: https://lightscan.app
+    about: Block explorer for inspecting your worker's on-chain state.
