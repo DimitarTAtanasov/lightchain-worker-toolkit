@@ -2,7 +2,7 @@
 
 > **The unofficial, batteries-included guide to running a [Lightchain](https://lightchain.ai) worker on your own hardware — Windows, macOS, or Linux — with every gotcha we hit in production already fixed.**
 
-[![lint](https://img.shields.io/github/actions/workflow/status/your-org/lightchain-worker-toolkit/lint.yml?branch=main&label=lint)](./.github/workflows/lint.yml)
+[![lint](https://img.shields.io/github/actions/workflow/status/lightchain/lightchain-worker-toolkit/lint.yml?branch=main&label=lint)](./.github/workflows/lint.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
 [![docs](https://img.shields.io/badge/docs-9_guides-informational)](./docs/)
 [![status](https://img.shields.io/badge/status-mainnet--ready-success)](#status)
@@ -78,7 +78,7 @@ winget install --id Ollama.Ollama --exact -e --silent
 # Foundry: see docs/installation-windows.md (~30 seconds)
 
 # Clone this toolkit
-git clone https://github.com/your-org/lightchain-worker-toolkit.git
+git clone https://github.com/lightchain/lightchain-worker-toolkit.git
 cd lightchain-worker-toolkit
 
 # Onboard
@@ -106,7 +106,7 @@ curl -fsSL https://ollama.com/install.sh | sh
 curl -L https://foundry.paradigm.xyz | bash && ~/.foundry/bin/foundryup
 
 # Clone this toolkit
-git clone https://github.com/your-org/lightchain-worker-toolkit.git
+git clone https://github.com/lightchain/lightchain-worker-toolkit.git
 cd lightchain-worker-toolkit
 
 # Onboard
