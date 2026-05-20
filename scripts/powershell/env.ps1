@@ -40,7 +40,7 @@ $env:SUPPORTED_MODELS = "llama3-8b"
 # tends to lock onto the IPv6 address and the Ollama health-check ends up
 # stuck (worker_ollama_up stays at 0). Pinning to the IPv4 address that Docker
 # Desktop exposes for the Windows host fixes that.
-$env:OLLAMA_URL = "http://192.168.65.254:11434"
+$env:OLLAMA_URL = "http://host.docker.internal:11434"
 
 # Local paths. The Windows host folder is mounted into the container at /data.
 $env:KEYS_DIR = "$env:USERPROFILE\lightchain-worker\keys"
