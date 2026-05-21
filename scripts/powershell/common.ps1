@@ -53,9 +53,9 @@ function Invoke-Worker {
 
     $keystoreFile = Get-KeystoreFileName
 
-    $args = @("run", "--rm")
-    $args += $ExtraRunFlags
-    $args += @(
+    $dockerArgs = @("run", "--rm")
+    $dockerArgs += $ExtraRunFlags
+    $dockerArgs += @(
         "-v", "$($env:KEYS_DIR):/data",
         "-e", "WORKER_KEYSTORE_PATH=/data/eth-keystore/$keystoreFile",
         "-e", "WORKER_KEYSTORE_PASSWORD=$env:WORKER_PASSWORD",
@@ -67,22 +67,22 @@ function Invoke-Worker {
         "-e", "SUPPORTED_MODELS=$env:SUPPORTED_MODELS"
     )
     if ($env:JOB_REGISTRY_ADDRESS) {
-        $args += @("-e", "JOB_REGISTRY_ADDRESS=$env:JOB_REGISTRY_ADDRESS")
+        $dockerArgs += @("-e", "JOB_REGISTRY_ADDRESS=$env:JOB_REGISTRY_ADDRESS")
     }
-    foreach ($pair in $ExtraEnv) { $args += @("-e", $pair) }
+    foreach ($pair in $ExtraEnv) { $dockerArgs += @("-e", $pair) }
 
-    if (-not $NoEntrypoint) { $args += @("--entrypoint", "/bin/lightchain-worker") }
+    if (-not $NoEntrypoint) { $dockerArgs += @("--entrypoint", "/bin/lightchain-worker") }
 
-    $args += $env:IMAGE
-    if ($Subcommand) { $args += $Subcommand }
-    $args += $ExtraArgs
+    $dockerArgs += $env:IMAGE
+    if ($Subcommand) { $dockerArgs += $Subcommand }
+    $dockerArgs += $ExtraArgs
 
-    $redactedArgs = $args | ForEach-Object {
+    $redactedArgs = $dockerArgs | ForEach-Object {
         $_ -replace '(WORKER_KEYSTORE_PASSWORD=)\S+', '$1***' `
            -replace '(--private-key\s+)0x[a-fA-F0-9]+', '$1***'
     }
     Write-Host "+ docker $($redactedArgs -join ' ')" -ForegroundColor DarkGray
-    & docker @args
+    & docker @dockerArgs
 }
 
 function Set-ResolvedVar {
