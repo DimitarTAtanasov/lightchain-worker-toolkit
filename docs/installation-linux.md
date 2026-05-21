@@ -10,6 +10,9 @@ Tested on **Ubuntu 24.04 LTS** with an NVIDIA RTX 4070. Should work identically 
 | **NVIDIA Container Toolkit**  | latest  | Only if you want Ollama in Docker (we won't) |
 | **Ollama**                    | ≥ 0.5   | Local LLM runtime                             |
 | **Foundry (cast)**            | ≥ 1.7.1 | EVM wallet ops, contract reads                |
+| **Bash**                      | ≥ 4.0   | Required for several scripts                  |
+
+> Bash 4.0+ is required, but any mainstream distro from the last decade satisfies this (Ubuntu ≥ 10.04, RHEL ≥ 7, etc.). Run `bash --version` to confirm if unsure.
 
 ## Install steps (Ubuntu / Debian)
 

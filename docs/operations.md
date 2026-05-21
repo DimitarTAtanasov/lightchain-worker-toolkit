@@ -221,21 +221,40 @@ Then re-run from Phase 01:
 
 ## Upgrading the worker image
 
-Lightchain occasionally pushes new versions of the worker image. To upgrade:
+Lightchain occasionally pushes new versions of the worker image. First, check whether there's actually a new image to pull (so you don't restart the container for no reason):
+
+```bash
+# Registry's current :latest digest (use the mainnet URL if you're on mainnet)
+curl -sSI "https://us-central1-docker.pkg.dev/v2/lightchain/lightchain-testnet-public-docker/worker/manifests/latest" \
+  -H "Accept: application/vnd.docker.distribution.manifest.list.v2+json" \
+  -H "Accept: application/vnd.oci.image.index.v1+json" \
+  -H "Accept: application/vnd.docker.distribution.manifest.v2+json" \
+  | awk 'tolower($1)=="docker-content-digest:" {print $2}' | tr -d '\r'
+
+# Your running container's image digest
+docker image inspect "$(docker inspect lightchain-worker --format '{{.Image}}')" \
+  --format '{{range .RepoDigests}}{{.}}{{"\n"}}{{end}}' | head -1
+```
+
+If the digests match, you're already current — nothing to do. If they differ, upgrade:
 
 ```powershell
+$env:NETWORK = "testnet"    # or "mainnet" — required if this is a fresh terminal
+.\scripts\powershell\01-resolve-addresses.ps1
 .\scripts\powershell\stop.ps1
 .\scripts\powershell\03-pull-image.ps1
 .\scripts\powershell\08-run-worker.ps1 -NoTail
 ```
 
 ```bash
+export NETWORK=testnet      # or mainnet — required if this is a fresh terminal
+./scripts/bash/01-resolve-addresses.sh
 ./scripts/bash/stop.sh
 ./scripts/bash/03-pull-image.sh
 ./scripts/bash/08-run-worker.sh --no-tail
 ```
 
-No re-registration needed — your on-chain state is independent of the binary version.
+No re-registration needed — your on-chain state is independent of the binary version. No other onboarding phase (00, 02, 04-07) needs to be re-run.
 
 ## Multi-worker on one machine
 

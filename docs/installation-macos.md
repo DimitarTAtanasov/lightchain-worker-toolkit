@@ -24,6 +24,7 @@ If you're on an 8 GB Mac, you can run the worker but expect to lose timeouts on 
 | **Docker Desktop** | ≥ 4.30  | Runs the worker container            | `brew install --cask docker`           |
 | **Ollama**         | ≥ 0.5   | Local LLM runtime                    | `brew install ollama`                  |
 | **Foundry (cast)** | ≥ 1.7.1 | EVM wallet ops, contract reads       | `curl -L https://foundry.paradigm.xyz \| bash && foundryup` |
+| **Bash**           | ≥ 4.0   | Required for several scripts         | `brew install bash`                    |
 
 ## Install steps
 
@@ -44,6 +45,12 @@ curl -L https://foundry.paradigm.xyz | bash
 ~/.foundry/bin/foundryup
 echo 'export PATH="$HOME/.foundry/bin:$PATH"' >> ~/.zshrc
 source ~/.zshrc
+
+# Modern bash (macOS ships bash 3.2; several scripts use bash 4+ syntax)
+brew install bash
+echo 'export PATH="/opt/homebrew/bin:$PATH"' >> ~/.zshrc   # Apple Silicon
+# On Intel Macs use: echo 'export PATH="/usr/local/bin:$PATH"' >> ~/.zshrc
+source ~/.zshrc
 ```
 
 ## Post-install verification
@@ -54,9 +61,28 @@ docker ps                  # should return an empty table
 ollama --version
 ollama list                # may be empty
 cast --version             # cast Version: 1.7.1 or newer
+bash --version             # GNU bash, version 5.x
 ```
 
 ## macOS-specific gotchas
+
+### Apple's `/bin/bash` is version 3.2 — too old for the toolkit
+
+macOS hasn't shipped a newer bash since 2007 because bash 4+ is GPLv3 (Apple won't bundle GPLv3 code). Several scripts (e.g. `04-import-key.sh`, `06-fund-worker.sh`) use the `${var,,}` lowercase parameter expansion introduced in bash 4.0. On the stock bash you'll see:
+
+```
+./04-import-key.sh: line 35: ${reported,,}: bad substitution
+```
+
+The error fires **after** the keystore is already imported but before the address-match sanity check, leaving you in a half-done state with no clear diagnostic. Install a modern bash via Homebrew (see "Install steps" above) and make sure it's first on your `PATH`:
+
+```bash
+which bash       # should print /opt/homebrew/bin/bash (Apple Silicon)
+                 # or         /usr/local/bin/bash       (Intel)
+bash --version   # should print 5.x
+```
+
+If `which bash` still returns `/bin/bash` after install, prepend the Homebrew bin dir to `PATH` in `~/.zshrc` and open a new terminal tab.
 
 ### `host.docker.internal` works out of the box
 

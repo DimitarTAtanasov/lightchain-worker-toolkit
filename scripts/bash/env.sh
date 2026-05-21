@@ -49,7 +49,13 @@ export CONTAINER_NAME="${CONTAINER_NAME:-lightchain-worker}"
 # AI_CONFIG_ADDRESS and JOB_REGISTRY_ADDRESS get populated by 01-resolve-addresses.sh
 # and persisted to scripts/bash/resolved.env. We source that file here if present.
 _SCRIPT_DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
-[[ -f "$_SCRIPT_DIR/resolved.env" ]] && source "$_SCRIPT_DIR/resolved.env"
+if [[ -f "$_SCRIPT_DIR/resolved.env" ]]; then
+  # shellcheck source=/dev/null
+  source "$_SCRIPT_DIR/resolved.env"
+fi
 
 # Secrets are loaded from scripts/bash/secrets.env (gitignored).
-[[ -f "$_SCRIPT_DIR/secrets.env" ]] && source "$_SCRIPT_DIR/secrets.env"
+if [[ -f "$_SCRIPT_DIR/secrets.env" ]]; then
+  # shellcheck source=/dev/null
+  source "$_SCRIPT_DIR/secrets.env"
+fi
