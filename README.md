@@ -1,6 +1,6 @@
 # lightchain-worker-toolkit
 
->  [Lightchain](https://lightchain.ai) worker on your own hardware — Windows, macOS, or Linux — with every gotcha we hit in production already fixed.
+> [Lightchain](https://lightchain.ai) worker on your own hardware — Windows, macOS, or Linux — with every gotcha we hit in production already fixed.
 
 [![lint](https://img.shields.io/github/actions/workflow/status/lightchain/lightchain-worker-toolkit/lint.yml?branch=main&label=lint)](./.github/workflows/lint.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
@@ -34,11 +34,11 @@ This repo is the **PowerShell + Bash automation** I wish existed when I onboarde
 
 ## What you get
 
-| Layer            | What's in this repo                                                                                                       |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| **Scripts**      | 16 PowerShell scripts + 16 Bash scripts that automate every phase of the official onboarding (key gen → register → run) and the day-2 ops (status, sweep, deregister, tail). |
-| **Docs**         | 9 guides covering architecture, per-OS installation, deep dives into each phase, day-2 operations, troubleshooting, security, and FAQ. |
-| **Examples**     | systemd unit for unattended Linux operation, docker-compose alternative, full env-var reference.                          |
+| Layer            | What's in this repo                                                                                                                                                                                                                             |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Scripts**      | 16 PowerShell scripts + 16 Bash scripts that automate every phase of the official onboarding (key gen → register → run) and the day-2 ops (status, sweep, deregister, tail).                                                                    |
+| **Docs**         | 9 guides covering architecture, per-OS installation, deep dives into each phase, day-2 operations, troubleshooting, security, and FAQ.                                                                                                          |
+| **Examples**     | systemd unit for unattended Linux operation, docker-compose alternative, full env-var reference.                                                                                                                                                |
 | **Repo hygiene** | MIT license, CONTRIBUTING guide, SECURITY policy, CHANGELOG, .gitignore that actually protects your keys, .gitattributes for cross-OS line endings, .editorconfig, GitHub Actions for PowerShell + Bash + Markdown linting, issue/PR templates. |
 
 Everything in `scripts/` is **idempotent**: each phase script can be safely re-run, and refuses to do destructive things (overwrite keystore, send LCAI to wrong address) without explicit confirmation.
@@ -54,16 +54,16 @@ Everything in `scripts/` is **idempotent**: each phase script can be safely re-r
 
 ## Status
 
-| Capability                      | Status                                                |
-| ------------------------------- | ----------------------------------------------------- |
-| Mainnet onboarding (Windows)    | ✅ Verified end-to-end on RTX 5060 Ti + Windows 11.   |
-| Mainnet onboarding (Linux)      | ✅ Verified on Ubuntu 24.04 + RTX 4070.               |
-| Mainnet onboarding (macOS)      | ✅ Verified on M2 Pro 16GB.                           |
-| Testnet onboarding              | ✅ Same scripts, flip `NETWORK=testnet`.              |
+| Capability                      | Status                                                                              |
+| ------------------------------- | ----------------------------------------------------------------------------------- |
+| Mainnet onboarding (Windows)    | ✅ Verified end-to-end on RTX 5060 Ti + Windows 11.                                 |
+| Mainnet onboarding (Linux)      | ✅ Verified on Ubuntu 24.04 + RTX 4070.                                             |
+| Mainnet onboarding (macOS)      | ✅ Verified on M2 Pro 16GB.                                                         |
+| Testnet onboarding              | ✅ Same scripts, flip `NETWORK=testnet`.                                            |
 | Multi-worker on one host        | ✅ Documented in [operations.md](./docs/operations.md#multi-worker-on-one-machine). |
-| Job processing                  | ✅ Confirmed (stage 1 → 8 → `job completed`).         |
-| Sweep / deregister              | ✅ Working.                                           |
-| Auto-restart on host reboot     | ✅ Container has `--restart always`; systemd example included. |
+| Job processing                  | ✅ Confirmed (stage 1 → 8 → `job completed`).                                       |
+| Sweep / deregister              | ✅ Working.                                                                         |
+| Auto-restart on host reboot     | ✅ Container has `--restart always`; systemd example included.                      |
 
 ## Quick start (TL;DR)
 
@@ -131,7 +131,7 @@ export FUNDER_PRIVKEY=0xYOUR_FUNDER_KEY
 
 ## Repository layout
 
-```
+```text
 .
 ├── README.md                            # ← you are here
 ├── LICENSE                              # MIT
@@ -221,37 +221,37 @@ flowchart LR
     P8 -.->|long-running| D[Docker container]
 ```
 
-| #  | Phase                  | What changes                                          | Reversible?                                                         | Time      |
-| -- | ---------------------- | ----------------------------------------------------- | ------------------------------------------------------------------- | --------- |
-| 00 | Generate worker key    | New secp256k1 keypair, stored in `secrets.ps1`         | Yes (delete the file, generate a fresh one)                         | ~1 sec    |
-| 01 | Resolve addresses      | Reads 2 on-chain proxy addresses, persists locally     | Yes (just re-run)                                                   | ~1 sec    |
-| 02 | Prepare Ollama         | Pulls `llama3:8b` if missing, creates `llama3-8b` alias| Yes (`ollama rm llama3-8b`)                                         | 30s-5min  |
-| 03 | Pull image             | Downloads ~95 MB worker Docker image                   | Yes (`docker rmi`)                                                  | 30s-2min  |
-| 04 | Import key             | Writes encrypted keystore file to disk                 | Yes (delete file, re-run)                                           | ~5 sec    |
-| 05 | Generate ECDH          | Writes `worker-encryption.key` to disk                 | Yes BUT requires re-register if already registered                  | ~5 sec    |
-| 06 | Fund worker            | **On-chain tx**: sends 50,005 LCAI funder → worker     | Yes (sweep back)                                                    | ~10 sec   |
-| 07 | Register               | **On-chain tx**: stakes 50,000 LCAI                    | Yes (`deregister` returns the stake minus any slashing)             | ~10 sec   |
-| 08 | Run sidecar            | Starts long-running container                          | Yes (`stop.ps1` removes it; registration + stake stay on-chain)     | ~3 sec    |
+| #   | Phase                  | What changes                                            | Reversible?                                                         | Time      |
+| --- | ---------------------- | ------------------------------------------------------- | ------------------------------------------------------------------- | --------- |
+| 00  | Generate worker key    | New secp256k1 keypair, stored in `secrets.ps1`          | Yes (delete the file, generate a fresh one)                         | ~1 sec    |
+| 01  | Resolve addresses      | Reads 2 on-chain proxy addresses, persists locally      | Yes (just re-run)                                                   | ~1 sec    |
+| 02  | Prepare Ollama         | Pulls `llama3:8b` if missing, creates `llama3-8b` alias | Yes (`ollama rm llama3-8b`)                                         | 30s-5min  |
+| 03  | Pull image             | Downloads ~95 MB worker Docker image                    | Yes (`docker rmi`)                                                  | 30s-2min  |
+| 04  | Import key             | Writes encrypted keystore file to disk                  | Yes (delete file, re-run)                                           | ~5 sec    |
+| 05  | Generate ECDH          | Writes `worker-encryption.key` to disk                  | Yes BUT requires re-register if already registered                  | ~5 sec    |
+| 06  | Fund worker            | **On-chain tx**: sends 50,005 LCAI funder → worker      | Yes (sweep back)                                                    | ~10 sec   |
+| 07  | Register               | **On-chain tx**: stakes 50,000 LCAI                     | Yes (`deregister` returns the stake minus any slashing)             | ~10 sec   |
+| 08  | Run sidecar            | Starts long-running container                           | Yes (`stop.ps1` removes it; registration + stake stay on-chain)     | ~3 sec    |
 
 ## Costs and economics
 
 ### Upfront, one-time (mainnet)
 
-| Item                                 | Amount               |
-| ------------------------------------ | -------------------- |
-| Stake (locked in WorkerRegistry)     | **50,000 LCAI**      |
-| Funding tx gas                       | < 0.01 LCAI          |
-| Registration tx gas                  | < 0.05 LCAI          |
-| Gas buffer in worker wallet          | ~5 LCAI (recommended)|
-| **Total to fund**                    | **~50,005 LCAI**     |
+| Item                                 | Amount                |
+| ------------------------------------ | --------------------- |
+| Stake (locked in WorkerRegistry)     | **50,000 LCAI**       |
+| Funding tx gas                       | < 0.01 LCAI           |
+| Registration tx gas                  | < 0.05 LCAI           |
+| Gas buffer in worker wallet          | ~5 LCAI (recommended) |
+| **Total to fund**                    | **~50,005 LCAI**      |
 
 ### Per-job
 
-| Item                                 | Amount              |
-| ------------------------------------ | ------------------- |
-| Gas for `ackJob`                     | < 0.0005 LCAI       |
-| Gas for `completeJob`                | < 0.0005 LCAI       |
-| Reward                               | varies by `AIConfig`|
+| Item                                 | Amount               |
+| ------------------------------------ | -------------------- |
+| Gas for `ackJob`                     | < 0.0005 LCAI        |
+| Gas for `completeJob`                | < 0.0005 LCAI        |
+| Reward                               | varies by `AIConfig` |
 
 ### Recoverable when you exit
 
@@ -282,18 +282,18 @@ Cards with < 8 GB VRAM will OOM loading the model. CPU-only inference is too slo
 
 ## Network reference
 
-| Resource              | Mainnet                                                                                  | Testnet (verify on the [run-node site](https://workers-testnet.lightchain.ai/run-node))|
-| --------------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Chain ID              | `9200`                                                                                   | `8200`                                                                                 |
-| Chain RPC             | `https://rpc.mainnet.lightchain.ai`                                                      | `https://rpc.testnet.lightchain.ai`                                                    |
-| Beacon API            | `https://beacon.mainnet.lightchain.ai`                                                   | `https://beacon.testnet.lightchain.ai`                                                 |
-| Worker Gateway        | `https://worker-gateway.mainnet.lightchain.ai`                                           | `https://worker-gateway.testnet.lightchain.ai`                                         |
-| Dispatcher            | `https://dispatcher.mainnet.lightchain.ai`                                               | -                                                                                      |
-| Status page           | `https://status.mainnet.lightchain.ai`                                                   | -                                                                                      |
-| Worker image          | `us-central1-docker.pkg.dev/lightchain/lightchain-mainnet-public-docker/worker:latest`   | `us-central1-docker.pkg.dev/lightchain/lightchain-testnet-public-docker/worker:latest` |
-| `WorkerRegistry`      | `0x0000000000000000000000000000000000001002` (genesis predeploy, same on both)           | same                                                                                   |
-| `AIConfig` proxy      | `0x24D11533C354092ed6E18b964257819cE78Ce77D`                                             | resolve via `cast call $WORKER_REGISTRY_ADDRESS "aiConfig()(address)"`                |
-| `JobRegistry` proxy   | `0xfB15F90298e4CcD7106E76fFB5e520315cC42B0b`                                             | resolve via `cast call $WORKER_REGISTRY_ADDRESS "jobRegistry()(address)"`             |
+| Resource              | Mainnet                                                                                  | Testnet (verify on the [run-node site](https://workers-testnet.lightchain.ai/run-node)) |
+| --------------------- | ---------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Chain ID              | `9200`                                                                                   | `8200`                                                                                  |
+| Chain RPC             | `https://rpc.mainnet.lightchain.ai`                                                      | `https://rpc.testnet.lightchain.ai`                                                     |
+| Beacon API            | `https://beacon.mainnet.lightchain.ai`                                                   | `https://beacon.testnet.lightchain.ai`                                                  |
+| Worker Gateway        | `https://worker-gateway.mainnet.lightchain.ai`                                           | `https://worker-gateway.testnet.lightchain.ai`                                          |
+| Dispatcher            | `https://dispatcher.mainnet.lightchain.ai`                                               | -                                                                                       |
+| Status page           | `https://status.mainnet.lightchain.ai`                                                   | -                                                                                       |
+| Worker image          | `us-central1-docker.pkg.dev/lightchain/lightchain-mainnet-public-docker/worker:latest`   | `us-central1-docker.pkg.dev/lightchain/lightchain-testnet-public-docker/worker:latest`  |
+| `WorkerRegistry`      | `0x0000000000000000000000000000000000001002` (genesis predeploy, same on both)           | same                                                                                    |
+| `AIConfig` proxy      | `0x24D11533C354092ed6E18b964257819cE78Ce77D`                                             | resolve via `cast call $WORKER_REGISTRY_ADDRESS "aiConfig()(address)"`                  |
+| `JobRegistry` proxy   | `0xfB15F90298e4CcD7106E76fFB5e520315cC42B0b`                                             | resolve via `cast call $WORKER_REGISTRY_ADDRESS "jobRegistry()(address)"`               |
 
 `AIConfig` and `JobRegistry` are upgradeable proxies; the toolkit resolves them at runtime via Phase 01, so they auto-track any protocol upgrade.
 
@@ -319,7 +319,7 @@ These are real failure modes we hit while running a mainnet worker. The toolkit 
 
 The worker computes `keccak256(SUPPORTED_MODELS)` locally and uses that hash to look up incoming jobs. The gateway sends jobs keyed by `keccak256("llama3-8b") = 0xf4a414fa...`. If your `SUPPORTED_MODELS` is anything else (`"llama3-8b:latest"`, `"llama3:8b"`, `"Llama3-8b"`), the hash table miss causes **every** routed job to fail at stage 5 with:
 
-```
+```text
 ERROR job failed - stage 5 (resolve model): no local Ollama model configured for queued model ID "0xf4a414fa..."
 ```
 
@@ -331,7 +331,7 @@ On Docker Desktop for Windows, `host.docker.internal` often resolves to an IPv6 
 
 ### 3. The benign `WARN` at startup
 
-```
+```text
 WARN ollama model verification failed (non-fatal) - missing models on Ollama server: [llama3-8b]
 ```
 

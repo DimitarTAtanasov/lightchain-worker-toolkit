@@ -21,7 +21,7 @@ After [onboarding](./onboarding.md) is done, these are the things you'll actuall
 
 A successful job log block looks like this (timestamps and IDs vary):
 
-```
+```text
 INFO ws_job_received       jobId=543
 INFO processing job        jobID=543 model="f4a414fa..." sessionID=336
 INFO stage 1: sending ack tx           jobID=543 stage=ack         timeout=15s

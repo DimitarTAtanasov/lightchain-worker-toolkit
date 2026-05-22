@@ -4,11 +4,11 @@
 
 ### Is this toolkit official?
 
-No. It's an independent community toolkit. The official documentation is at https://workers-testnet.lightchain.ai/run-node. This toolkit automates and extends that flow, with PowerShell support for Windows users and battle-tested fixes for the gotchas we hit in production.
+No. It's an independent community toolkit. The official documentation is at <https://workers-testnet.lightchain.ai/run-node>. This toolkit automates and extends that flow, with PowerShell support for Windows users and battle-tested fixes for the gotchas we hit in production.
 
 ### Mainnet or testnet — which should I start with?
 
-**Testnet first**, if it's your first time. Testnet LCAI comes free from the faucet (https://lightfaucet.ai/), so you can practice the full onboarding with zero financial risk. Once you're comfortable, switch `$env:NETWORK = "mainnet"` and follow the same flow with real LCAI.
+**Testnet first**, if it's your first time. Testnet LCAI comes free from the faucet (<https://lightfaucet.ai/>), so you can practice the full onboarding with zero financial risk. Once you're comfortable, switch `$env:NETWORK = "mainnet"` and follow the same flow with real LCAI.
 
 ### How much can I earn?
 
@@ -157,12 +157,12 @@ Lightchain uses EIP-4844 blobs for prompts and responses (rather than calldata) 
 
 ### What's the difference between the Worker Gateway and the Dispatcher?
 
-| | Worker Gateway | Dispatcher |
-|---|---|---|
-| Protocol | WebSocket | HTTPS / REST |
-| Talks to | Workers (push jobs) | Requesters (accept inference requests) |
-| Purpose | Schedules + load-balances jobs to live workers | Front-door for inference clients; creates JobRegistry entries |
-| Worker env var | `WORKER_GATEWAY_URL` | (not used by worker) |
+|                | Worker Gateway                                 | Dispatcher                                                    |
+| -------------- | ---------------------------------------------- | ------------------------------------------------------------- |
+| Protocol       | WebSocket                                      | HTTPS / REST                                                  |
+| Talks to       | Workers (push jobs)                            | Requesters (accept inference requests)                        |
+| Purpose        | Schedules + load-balances jobs to live workers | Front-door for inference clients; creates JobRegistry entries |
+| Worker env var | `WORKER_GATEWAY_URL`                           | (not used by worker)                                          |
 
 You only interact with the Dispatcher if you're building an *inference client* (sending prompts to the network). For running a worker, you only need the gateway.
 

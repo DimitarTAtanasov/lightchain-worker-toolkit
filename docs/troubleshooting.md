@@ -4,24 +4,24 @@ Every gotcha we hit setting up real workers, with the actual log lines and the a
 
 ## Quick triage
 
-| Symptom                                                                   | Jump to                                                                                     |
-| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| Job arrives, dies at "stage 5 (resolve model)"                            | [Model hash mismatch](#1-model-hash-mismatch-stage-5-failure) — **the #1 issue**           |
-| Startup log: `ollama model verification failed (non-fatal)`               | [Benign WARN](#2-warn-ollama-model-verification-failed)                                    |
-| Metrics show `worker_ollama_up = 0` forever                               | [Red-herring metric](#3-worker_ollama_up-stays-at-0)                                       |
-| No jobs ever arrive (hours of silence after `websocket connected`)        | [Cold start vs real bug](#4-no-jobs-arriving)                                              |
-| Container restarts repeatedly                                             | [Crash loop diagnosis](#5-container-restart-loop)                                          |
-| `Permission denied` pulling worker image                                  | [Image is public — wrong URL](#6-image-pull-permission-denied)                             |
-| `AccessDeniedException: 403` pulling genesis files / chain image          | [You're running the wrong stack](#7-403-on-genesis-or-chain-node-image)                    |
-| `failed to connect to the docker API at npipe:////./pipe/docker_engine`   | [Docker Desktop not started](#8-docker-engine-not-running)                                 |
-| `host.docker.internal` resolves IPv6 only, Ollama unreachable from container | [Windows IPv6 quirk](#9-windows-host.docker.internal-ipv6-first)                        |
-| `cast wallet new` fails, "command not found"                              | [Foundry not on PATH](#10-foundry-cast-not-on-path)                                        |
-| `register` reverts with `Pausable: paused`                                | [Protocol pause / wait](#11-registration-reverts-with-pausable-paused)                     |
-| `register` reverts with `insufficient stake`                              | [Fund more LCAI](#12-registration-reverts-with-insufficient-stake)                         |
-| WS reconnect every hour at the same minute                                | [Likely benign](#13-hourly-ws-reconnect)                                                   |
-| Job arrives, dies at stage 6 with `connection refused`                    | [Ollama not running](#14-stage-6-connection-refused)                                       |
-| Job arrives, dies at stage 6 with `model not found`                       | [Wrong Ollama alias](#15-stage-6-model-not-found)                                          |
-| Job arrives, dies at stage 1 with `insufficient funds for gas`            | [Worker wallet drained](#16-stage-1-insufficient-funds)                                    |
+| Symptom                                                                      | Jump to                                                                                     |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Job arrives, dies at "stage 5 (resolve model)"                               | [Model hash mismatch](#1-model-hash-mismatch-stage-5-failure) — **the #1 issue**            |
+| Startup log: `ollama model verification failed (non-fatal)`                  | [Benign WARN](#2-warn-ollama-model-verification-failed)                                     |
+| Metrics show `worker_ollama_up = 0` forever                                  | [Red-herring metric](#3-worker_ollama_up-stays-at-0)                                        |
+| No jobs ever arrive (hours of silence after `websocket connected`)           | [Cold start vs real bug](#4-no-jobs-arriving)                                               |
+| Container restarts repeatedly                                                | [Crash loop diagnosis](#5-container-restart-loop)                                           |
+| `Permission denied` pulling worker image                                     | [Image is public — wrong URL](#6-image-pull-permission-denied)                              |
+| `AccessDeniedException: 403` pulling genesis files / chain image             | [You're running the wrong stack](#7-403-on-genesis-or-chain-node-image)                     |
+| `failed to connect to the docker API at npipe:////./pipe/docker_engine`      | [Docker Desktop not started](#8-docker-engine-not-running)                                  |
+| `host.docker.internal` resolves IPv6 only, Ollama unreachable from container | [Windows IPv6 quirk](#9-windows-hostdockerinternal-ipv6-first)                              |
+| `cast wallet new` fails, "command not found"                                 | [Foundry not on PATH](#10-foundry-cast-not-on-path)                                         |
+| `register` reverts with `Pausable: paused`                                   | [Protocol pause / wait](#11-registration-reverts-with-pausable-paused)                      |
+| `register` reverts with `insufficient stake`                                 | [Fund more LCAI](#12-registration-reverts-with-insufficient-stake)                          |
+| WS reconnect every hour at the same minute                                   | [Likely benign](#13-hourly-ws-reconnect)                                                    |
+| Job arrives, dies at stage 6 with `connection refused`                       | [Ollama not running](#14-stage-6-connection-refused)                                        |
+| Job arrives, dies at stage 6 with `model not found`                          | [Wrong Ollama alias](#15-stage-6-model-not-found)                                           |
+| Job arrives, dies at stage 1 with `insufficient funds for gas`               | [Worker wallet drained](#16-stage-1-insufficient-funds)                                     |
 
 ---
 
@@ -38,7 +38,7 @@ Every gotcha we hit setting up real workers, with the actual log lines and the a
 
 For mainnet `llama3-8b`:
 
-```
+```text
 keccak256("llama3-8b")        = 0xf4a414fa51803433e9197f32cda96d5cb2ac8269c481eb0262fe2dd11f428848
 keccak256("llama3-8b:latest") = 0xbd1d7bf923df30d48c3259d08bd1308e13f4e6eac563abb2fe02ca84a608b194
 keccak256("llama3:8b")        = 0xa4dec912d6dd24b224db8b32c54cea79fc4c2208b29f6937679d17c34672741e
@@ -73,7 +73,7 @@ This is what the toolkit defaults to.
 
 **Symptom:** at every container startup:
 
-```
+```text
 WARN ollama model verification failed (non-fatal)  error="missing models on Ollama server: [llama3-8b]"
 ```
 
@@ -92,7 +92,7 @@ If this bothers you, open a feature request on the Lightchain GitHub asking them
 
 **Symptom:** the metric never increments from its initial value, even hours into a running worker:
 
-```
+```text
 # HELP worker_ollama_up 1 when the Ollama health-check returned 200, 0 otherwise (including check-itself errors).
 worker_ollama_up 0
 ```
@@ -169,13 +169,13 @@ docker logs --previous lightchain-worker 2>&1
 
 **Symptom:**
 
-```
+```text
 Error response from daemon: Head ".../worker:latest": denied: Permission "artifactregistry.repositories.downloadArtifacts" denied
 ```
 
 **Cause:** you tried to pull the **private** image. The public worker image lives at:
 
-```
+```text
 us-central1-docker.pkg.dev/lightchain/lightchain-mainnet-public-docker/worker:latest
                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
                           note the "public" in the path
@@ -187,7 +187,7 @@ Anything without `public` in the repo name is internal-only and won't work from 
 
 **Symptom:**
 
-```
+```text
 AccessDeniedException: 403 <your-email> does not have storage.objects.list access ...
 Error: Permission 'artifactregistry.repositories.downloadArtifacts' denied
 ```
@@ -200,7 +200,7 @@ Error: Permission 'artifactregistry.repositories.downloadArtifacts' denied
 
 **Symptom:** `docker ps` returns:
 
-```
+```text
 error during connect: this error may indicate that the docker daemon is not running:
 Get "http://%2F%2F.%2Fpipe%2Fdocker_engine/...": open //./pipe/docker_engine:
 The system cannot find the file specified.
@@ -242,7 +242,7 @@ The toolkit defaults to this on Windows. Note that `192.168.65.254` is Docker De
 
 **Symptom:**
 
-```
+```text
 cast : The term 'cast' is not recognized as the name of a cmdlet, function, script file, or operable program.
 ```
 
@@ -260,7 +260,7 @@ Get-Command cast
 
 **Symptom:** Phase 07's `register` call returns:
 
-```
+```text
 Error: server returned an error response: error code 3: execution reverted, data: "0x..."
 Pausable: paused / EnforcedPause
 ```
@@ -273,7 +273,7 @@ Pausable: paused / EnforcedPause
 
 **Symptom:**
 
-```
+```text
 Error: ... reverted ... insufficient stake
 ```
 
@@ -294,7 +294,7 @@ $env:FUNDER_PRIVKEY = "0x..."
 
 **Symptom:** every hour, on a near-perfect cycle, you see:
 
-```
+```text
 INFO reconciler: pass complete  start=N safe_head=M chunks=K added=0
 WARN websocket disconnected, reconnecting  error="read: failed to get reader: failed to read frame header: EOF"
 INFO websocket connected to gateway
@@ -308,7 +308,7 @@ INFO websocket connected to gateway
 
 **Symptom:**
 
-```
+```text
 {"level":"ERROR","msg":"stage 6 failed","error":"connection refused: http://host.docker.internal:11434/api/generate"}
 ```
 
@@ -326,7 +326,7 @@ Verify with `Invoke-RestMethod http://127.0.0.1:11434/api/tags` (Windows) or `cu
 
 **Symptom:**
 
-```
+```text
 {"level":"ERROR","msg":"stage 6 failed","error":"model \"llama3-8b\" not found"}
 ```
 
@@ -344,7 +344,7 @@ ollama list   # confirm both 'llama3:8b' and 'llama3-8b:latest' appear
 
 **Symptom:**
 
-```
+```text
 {"level":"ERROR","msg":"stage 1 (ack) failed","error":"insufficient funds for gas * price + value"}
 ```
 

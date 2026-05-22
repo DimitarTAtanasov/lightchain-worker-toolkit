@@ -6,14 +6,14 @@ How the toolkit handles keys, what your attack surface looks like, and the harde
 
 There are three classes of secret involved in running a worker. Their loss has very different consequences:
 
-| Secret              | What an attacker can do with it                                                                                | Where the toolkit stores it                              | Practical risk tier |
-| ------------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- | ------------------- |
-| `FUNDER_PRIVKEY`    | Drain your funder wallet — could be tens of thousands of LCAI or more.                                         | **Not persisted by the toolkit.** Session env var only.  | **Critical**        |
-| `WORKER_PRIVKEY`    | Drain the worker wallet (rewards + ~5 LCAI gas buffer). Call `deregister` to release stake, then drain it too. Triggers a full lifecycle that takes minutes; you'd notice if you're watching. | `scripts/<shell>/secrets.{ps1,env}`, ACL'd to current user. | **High**         |
-| `WORKER_PASSWORD`   | Combined with the keystore file (`~/lightchain-worker/keys/eth-keystore/...`), an attacker can decrypt the worker privkey. Same impact as having `WORKER_PRIVKEY` directly. | Same file as `WORKER_PRIVKEY`. (Effectively redundant in our setup — see note below.) | **High**         |
+| Secret              | What an attacker can do with it                                                                                                                                                               | Where the toolkit stores it                                                           | Practical risk tier |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------- |
+| `FUNDER_PRIVKEY`    | Drain your funder wallet — could be tens of thousands of LCAI or more.                                                                                                                        | **Not persisted by the toolkit.** Session env var only.                               | **Critical**        |
+| `WORKER_PRIVKEY`    | Drain the worker wallet (rewards + ~5 LCAI gas buffer). Call `deregister` to release stake, then drain it too. Triggers a full lifecycle that takes minutes; you'd notice if you're watching. | `scripts/<shell>/secrets.{ps1,env}`, ACL'd to current user.                           | **High**            |
+| `WORKER_PASSWORD`   | Combined with the keystore file (`~/lightchain-worker/keys/eth-keystore/...`), an attacker can decrypt the worker privkey. Same impact as having `WORKER_PRIVKEY` directly.                   | Same file as `WORKER_PRIVKEY`. (Effectively redundant in our setup — see note below.) | **High**            |
 
 > **Note on `WORKER_PASSWORD` redundancy**: in the toolkit's default layout, `WORKER_PRIVKEY` and `WORKER_PASSWORD` live in the same file (`secrets.ps1` / `secrets.env`). Anyone who reads the file gets both. The password is only a defense-in-depth layer for the keystore file itself, useful if (and only if) the keystore leaks but `secrets.{ps1,env}` doesn't.
-
+>
 > **Why the worker key sits "in the open" at all**: the worker container has to sign on-chain txs (ack, complete) on every job, dozens of times per day. A hardware-wallet-mediated signing flow isn't feasible at that latency. So the privkey has to be reachable by an automated process. The Lightchain design accepts this and asks you to treat the worker key as **hot working capital** — fund it minimally, sweep rewards regularly to a cold wallet.
 
 ## What the toolkit does by default
@@ -116,17 +116,23 @@ Without FDE, anyone with physical access can mount the disk in another machine a
 If you suspect the worker key has been compromised:
 
 1. **Immediately deregister** — the on-chain `deregister` tx releases your stake back to the worker wallet.
+
    ```powershell
    .\scripts\powershell\deregister.ps1 -Force
    ```
+
 2. **Sweep the worker wallet to a fresh cold wallet** (NOT your normal funder if you suspect the funder is also compromised).
+
    ```powershell
    .\scripts\powershell\sweep-rewards.ps1 -To 0xFreshColdWallet -GasBuffer 0
    ```
+
 3. **Stop the container.**
+
    ```powershell
    .\scripts\powershell\stop.ps1
    ```
+
 4. Generate a new worker key, re-fund, re-register — but **on a different machine** if you believe the compromise was via the host. The reused machine is contaminated until you've rotated all secrets and reinstalled the OS.
 
 The deregister → sweep flow has a small race window: between the deregister tx confirming and your sweep tx confirming, the attacker can also try to sweep. In practice they'd need to be watching the chain in real-time AND have automation to react. If you're worried, send both txs from the same shell with the second one immediately ready to fire.

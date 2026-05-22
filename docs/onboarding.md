@@ -10,14 +10,14 @@ The toolkit's `00-*` through `08-*` scripts walk you through onboarding. This do
 
 ## Cost summary (mainnet)
 
-| Item                          | Amount                            | Reversible?                                    |
-| ----------------------------- | --------------------------------- | ---------------------------------------------- |
+| Item                          | Amount                            | Reversible?                                                          |
+| ----------------------------- | --------------------------------- | -------------------------------------------------------------------- |
 | Stake                         | 50,000 LCAI                       | Yes — `deregister` returns it to worker wallet (minus any slashing). |
-| Funding tx gas                | < 0.01 LCAI                       | No (spent on gas).                             |
-| Registration tx gas           | < 0.05 LCAI                       | No.                                            |
-| Gas buffer in worker wallet   | ~5 LCAI (recommended)             | Yes — sweep when no longer needed.             |
-| Per-job ack + complete gas    | < 0.001 LCAI per job              | No.                                            |
-| **Total upfront**             | **~50,005 LCAI**                  |                                                |
+| Funding tx gas                | < 0.01 LCAI                       | No (spent on gas).                                                   |
+| Registration tx gas           | < 0.05 LCAI                       | No.                                                                  |
+| Gas buffer in worker wallet   | ~5 LCAI (recommended)             | Yes — sweep when no longer needed.                                   |
+| Per-job ack + complete gas    | < 0.001 LCAI per job              | No.                                                                  |
+| **Total upfront**             | **~50,005 LCAI**                  |                                                                      |
 
 ## Phase 00 — Generate a fresh worker key
 
@@ -264,7 +264,7 @@ The full env block passed to the container includes all the values from `env.{ps
 
 ### Healthy startup looks like this
 
-```
+```text
 INFO worker registration validated — on-chain key matches local key  address=0x6BE4...
 WARN ollama model verification failed (non-fatal)  error="missing models on Ollama server: [llama3-8b]"
 INFO blob mode: eip-4844 (beacon)

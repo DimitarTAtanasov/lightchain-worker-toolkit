@@ -117,7 +117,7 @@ If your change is invasive (new env var, new script, new dependency), describe y
 
 Conventional Commits style preferred but not enforced:
 
-```
+```text
 fix: handle host.docker.internal IPv6-first on Windows
 docs: add stage 5 hash-mismatch entry to troubleshooting
 feat: add sweep-rewards --dry-run

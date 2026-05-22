@@ -7,7 +7,7 @@ Tested on **Ubuntu 24.04 LTS** with an NVIDIA RTX 4070. Should work identically 
 | Tool                          | Version | Purpose                                       |
 | ----------------------------- | ------- | --------------------------------------------- |
 | **Docker Engine**             | ≥ 26.0  | Runs the worker container                     |
-| **NVIDIA Container Toolkit**  | latest  | Only if you want Ollama in Docker (we won't) |
+| **NVIDIA Container Toolkit**  | latest  | Only if you want Ollama in Docker (we won't)  |
 | **Ollama**                    | ≥ 0.5   | Local LLM runtime                             |
 | **Foundry (cast)**            | ≥ 1.7.1 | EVM wallet ops, contract reads                |
 | **Bash**                      | ≥ 4.0   | Required for several scripts                  |
@@ -122,7 +122,7 @@ sudo systemctl edit ollama
 
 Add:
 
-```
+```ini
 [Service]
 Environment="OLLAMA_HOST=0.0.0.0:11434"
 ```

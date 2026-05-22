@@ -6,25 +6,25 @@ Tested on **macOS 14 Sonoma** (M2 Pro). Should work identically on macOS 13+ on 
 
 Apple Silicon (M1/M2/M3/M4) does **not** have CUDA — Ollama uses Metal acceleration instead, which is automatic and fast. **Performance comparison for llama3-8b inference (rough):**
 
-| Hardware             | Tokens/sec  | Job time (typical) |
-| -------------------- | ----------- | ------------------ |
-| M1 8 GB              | ~10         | very slow          |
-| M1 Pro / M2 8 GB     | ~20         | borderline         |
-| M2 Pro 16 GB         | ~30-40      | usable             |
-| M3 Max / M4 Max      | ~70-90      | comfortable        |
-| RTX 3060 (CUDA, 12GB)| ~80         | comfortable        |
-| RTX 4070 (CUDA, 12GB)| ~120        | competitive        |
+| Hardware              | Tokens/sec  | Job time (typical) |
+| --------------------- | ----------- | ------------------ |
+| M1 8 GB               | ~10         | very slow          |
+| M1 Pro / M2 8 GB      | ~20         | borderline         |
+| M2 Pro 16 GB          | ~30-40      | usable             |
+| M3 Max / M4 Max       | ~70-90      | comfortable        |
+| RTX 3060 (CUDA, 12GB) | ~80         | comfortable        |
+| RTX 4070 (CUDA, 12GB) | ~120        | competitive        |
 
 If you're on an 8 GB Mac, you can run the worker but expect to lose timeouts on some jobs. **16 GB unified memory** is the practical floor for competitive throughput.
 
 ## Required software
 
-| Tool               | Version | Purpose                              | Install                                |
-| ------------------ | ------- | ------------------------------------ | -------------------------------------- |
-| **Docker Desktop** | ≥ 4.30  | Runs the worker container            | `brew install --cask docker`           |
-| **Ollama**         | ≥ 0.5   | Local LLM runtime                    | `brew install ollama`                  |
+| Tool               | Version | Purpose                              | Install                                                     |
+| ------------------ | ------- | ------------------------------------ | ----------------------------------------------------------- |
+| **Docker Desktop** | ≥ 4.30  | Runs the worker container            | `brew install --cask docker`                                |
+| **Ollama**         | ≥ 0.5   | Local LLM runtime                    | `brew install ollama`                                       |
 | **Foundry (cast)** | ≥ 1.7.1 | EVM wallet ops, contract reads       | `curl -L https://foundry.paradigm.xyz \| bash && foundryup` |
-| **Bash**           | ≥ 4.0   | Required for several scripts         | `brew install bash`                    |
+| **Bash**           | ≥ 4.0   | Required for several scripts         | `brew install bash`                                         |
 
 ## Install steps
 
@@ -70,7 +70,7 @@ bash --version             # GNU bash, version 5.x
 
 macOS hasn't shipped a newer bash since 2007 because bash 4+ is GPLv3 (Apple won't bundle GPLv3 code). Several scripts (e.g. `04-import-key.sh`, `06-fund-worker.sh`) use the `${var,,}` lowercase parameter expansion introduced in bash 4.0. On the stock bash you'll see:
 
-```
+```text
 ./04-import-key.sh: line 35: ${reported,,}: bad substitution
 ```
 

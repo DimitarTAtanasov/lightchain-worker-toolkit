@@ -4,12 +4,12 @@ Tested on **Windows 11** (build 26200, PowerShell 5.1+). Should work identically
 
 ## Required software
 
-| Tool                | Version             | Purpose                                                  | Install                                                                  |
-| ------------------- | ------------------- | -------------------------------------------------------- | ------------------------------------------------------------------------ |
-| **Docker Desktop**  | ≥ 4.30              | Runs the worker container                                | `winget install --id Docker.DockerDesktop --exact`                       |
-| **Ollama**          | ≥ 0.5               | Local LLM runtime                                        | `winget install --id Ollama.Ollama --exact`                              |
+| Tool                | Version             | Purpose                                                  | Install                                                                             |
+| ------------------- | ------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| **Docker Desktop**  | ≥ 4.30              | Runs the worker container                                | `winget install --id Docker.DockerDesktop --exact`                                  |
+| **Ollama**          | ≥ 0.5               | Local LLM runtime                                        | `winget install --id Ollama.Ollama --exact`                                         |
 | **Foundry (cast)**  | ≥ 1.7.1             | EVM wallet ops, contract reads, on-chain sends           | Download from [foundry-rs releases](https://github.com/foundry-rs/foundry/releases) |
-| **WSL2** (optional) | latest              | Only needed if you prefer Bash over PowerShell           | `wsl --install` (built into Windows 10/11)                               |
+| **WSL2** (optional) | latest              | Only needed if you prefer Bash over PowerShell           | `wsl --install` (built into Windows 10/11)                                          |
 
 ## One-shot installer
 
