@@ -61,13 +61,4 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: DavidAnson/markdownlint-cli2-action@v16
-        with:
-          globs: "**/*.md"
-          config: |
-            {
-              "default": true,
-              "MD013": false,
-              "MD024": { "siblings_only": true },
-              "MD033": false,
-              "MD041": false
-            }
+        # globs + config are auto-discovered from .markdownlint-cli2.jsonc in the repo root.
